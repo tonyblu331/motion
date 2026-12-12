@@ -375,6 +375,27 @@ describe("timeline", () => {
         expect(onPause).toHaveBeenCalledTimes(1)
     })
 
+    test.each([1, -1])(
+        "playTo() only fires markers up to its target (direction %i)",
+        (direction) => {
+            const tl = timeline([[motionValue(0), 1, { duration: 1 }]], paused)
+            const hits: number[] = []
+            for (const time of [0.4, 0.5, 0.6]) {
+                tl.call(() => hits.push(time), time)
+            }
+
+            const from = direction === 1 ? 0 : 1
+            tl.time = from
+            tl.playTo(0.5)
+            // Simulate one frame that crosses all three markers.
+            const playback = tl as any
+            playback.cross(from, 1 - from)
+            expect(hits).toEqual(direction === 1 ? [0.4, 0.5] : [0.6, 0.5])
+            expect(tl.time).toBeCloseTo(0.5)
+            tl.stop()
+        }
+    )
+
     test("playTo() plays to a label and pauses", async () => {
         const v = motionValue(0)
         const tl = timeline(

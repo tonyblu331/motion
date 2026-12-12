@@ -4,6 +4,12 @@ Motion adheres to [Semantic Versioning](http://semver.org/).
 
 Undocumented APIs should be considered internal and may change without warning.
 
+## [Unreleased]
+
+### Fixed
+
+-   `animate`: Prevent `playTo()` firing callbacks past its target when a frame overshoots.
+
 ## [15.0.2] 2026-12-08
 
 ### Changed
