@@ -410,6 +410,24 @@ describe("timeline", () => {
         tl.stop()
     })
 
+    test.each([1, -1])(
+        "only the destination boundary is inclusive on a large jump (%i)",
+        (direction) => {
+            const tl = timeline([[motionValue(0), 1, { duration: 1 }]], paused)
+            const hits: number[] = []
+            for (let i = 0; i <= 64; i++) {
+                tl.call(() => hits.push(i), i / 64)
+            }
+            tl.time = 0.5
+            const playback = tl as any
+            playback.cross(0.5, 0.5 + direction / 4)
+            expect(hits).toEqual(
+                Array.from({ length: 16 }, (_, i) => 32 + direction * (i + 1))
+            )
+            tl.stop()
+        }
+    )
+
     test("playTo() plays to a label and pauses", async () => {
         const v = motionValue(0)
         const tl = timeline(

@@ -8,6 +8,7 @@ Undocumented APIs should be considered internal and may change without warning.
 
 ### Changed
 
+-   `animate`: Skip timeline markers outside the interval crossed by the playhead.
 -   `animate`: Avoid copying timeline markers on every reverse playback frame.
 
 ### Fixed
