@@ -6,6 +6,10 @@ Undocumented APIs should be considered internal and may change without warning.
 
 ## [Unreleased]
 
+### Changed
+
+-   `animate`: Avoid copying timeline markers on every reverse playback frame.
+
 ### Fixed
 
 -   `animate`: Prevent `playTo()` firing callbacks past its target when a frame overshoots.

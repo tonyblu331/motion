@@ -716,10 +716,13 @@ export class Timeline implements AnimationPlaybackControlsWithThen {
             to = this.stopAt
         }
 
-        const markers = isForward ? this.markers : [...this.markers].reverse()
-        for (const marker of markers) {
+        const markers = this.markers
+        const step = isForward ? 1 : -1
+        const start = isForward ? 0 : markers.length - 1
+        for (let i = start; i >= 0 && i < markers.length; i += step) {
+            const marker = markers[i]
             if (!crossed(marker.time)) continue
-            marker.callback?.(isForward ? 1 : -1)
+            marker.callback?.(step)
             if (marker.pause) return this.pauseAt(marker.time)
         }
 

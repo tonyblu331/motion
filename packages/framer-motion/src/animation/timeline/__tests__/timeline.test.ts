@@ -396,6 +396,20 @@ describe("timeline", () => {
         }
     )
 
+    test("reverse playback visits tied markers in reverse insertion order", () => {
+        const tl = timeline([[motionValue(0), 1, { duration: 1 }]], paused)
+        const hits: number[] = []
+        tl.call(() => hits.push(1), 0.5)
+        tl.call(() => hits.push(2), 0.5)
+        tl.call(() => hits.push(3), 0.75)
+        tl.time = 1
+        const playback = tl as any
+        playback.cross(1, 0.5)
+        playback.cross(0.5, 0)
+        expect(hits).toEqual([3, 2, 1])
+        tl.stop()
+    })
+
     test("playTo() plays to a label and pauses", async () => {
         const v = motionValue(0)
         const tl = timeline(
