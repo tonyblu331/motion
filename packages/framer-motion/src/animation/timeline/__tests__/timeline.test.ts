@@ -396,6 +396,22 @@ describe("timeline", () => {
         }
     )
 
+    test("reverse playback visits coincident markers in reverse insertion order", async () => {
+        const tl = timeline([[motionValue(0), 1, { duration: 1 }]], paused)
+        const hits: string[] = []
+        tl.call(() => hits.push("first"), 0.5)
+        tl.call(() => hits.push("second"), 0.5)
+        tl.call(() => hits.push("past target"), 0.499)
+        tl.seek(0.502)
+        tl.speed = 4
+        tl.playTo(0.5)
+        await nextFrame()
+        await nextFrame()
+
+        expect(hits).toEqual(["second", "first"])
+        expect(tl.time).toBe(0.5)
+    })
+
     test("playTo() respects an earlier pause and stops at its target on resume", async () => {
         const tl = timeline([[motionValue(0), 1, { duration: 1 }]], paused)
         const later = jest.fn()
