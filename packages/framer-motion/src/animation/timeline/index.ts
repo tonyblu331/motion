@@ -718,12 +718,23 @@ export class Timeline implements AnimationPlaybackControlsWithThen {
 
         const markers = this.markers
         const step = isForward ? 1 : -1
-        for (
-            let i = isForward ? 0 : markers.length - 1;
-            i >= 0 && i < markers.length;
-            i += step
-        ) {
+        let i = isForward ? 0 : markers.length - 1
+        // Full sweeps already start at the right edge of the range.
+        if (markers.length >= 32 && (isForward ? markers[0].time <= from : markers[i].time >= from)) {
+            let low = 0
+            let high = markers.length
+            while (low < high) {
+                const mid = (low + high) >>> 1
+                const time = markers[mid].time
+                if (isForward ? time <= from : time < from) low = mid + 1
+                else high = mid
+            }
+            i = isForward ? low : low - 1
+        }
+
+        for (; i >= 0 && i < markers.length; i += step) {
             const marker = markers[i]
+            if (isForward ? marker.time > to : marker.time < to) break
             if (!crossed(marker.time)) continue
             marker.callback?.(step)
             if (marker.pause) return this.pauseAt(marker.time)
